@@ -28,14 +28,18 @@ class SlotTile extends StatefulWidget {
     super.key,
     required this.content,
     required this.blankFontSize,
+    this.blankHPad = 40,
     this.fadeMs = 1200,
     this.borderRadius = 20,
   });
 
   final SlotContent content;
 
-  /// 留白槽文字字号（设计 px）：主视觉 56 / 轮播槽 32。
+  /// 留白槽文字字号（设计 px）：主视觉 56 / 宽轮播槽 A 32 / 窄轮播槽 B、C 30。
   final double blankFontSize;
+
+  /// 留白槽文字水平内边距（设计 px）：默认 40；窄槽（B/C）用 12 以多容一字。
+  final double blankHPad;
   final int fadeMs;
   final double borderRadius;
 
@@ -85,7 +89,11 @@ class _SlotTileState extends State<SlotTile>
         excludeFromSemantics: true,
       );
     }
-    return _BlankSlot(text: c.text ?? '', fontSize: widget.blankFontSize);
+    return _BlankSlot(
+      text: c.text ?? '',
+      fontSize: widget.blankFontSize,
+      hPad: widget.blankHPad,
+    );
   }
 
   @override
@@ -110,10 +118,15 @@ class _SlotTileState extends State<SlotTile>
 /// 留白槽：模板留白底 + 居中文字（≤40 字、≤3 行、行高 1.5）。
 /// 展示时**不显示**"暂无图片"之类占位。
 class _BlankSlot extends StatelessWidget {
-  const _BlankSlot({required this.text, required this.fontSize});
+  const _BlankSlot({
+    required this.text,
+    required this.fontSize,
+    required this.hPad,
+  });
 
   final String text;
   final double fontSize;
+  final double hPad;
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +140,7 @@ class _BlankSlot extends StatelessWidget {
       ),
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 40),
+          padding: EdgeInsets.symmetric(horizontal: hPad),
           child: Text(
             text,
             textAlign: TextAlign.center,

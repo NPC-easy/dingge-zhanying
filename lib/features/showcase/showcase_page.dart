@@ -416,11 +416,15 @@ class _ShowcasePageState extends State<ShowcasePage>
     } else {
       content = SlotContent.blank(_preset.blankTextFor(slotId));
     }
+    // 留白槽规范（M0 实测调整）：主视觉 56 / 宽槽 A 32 / 窄槽 B、C 30，
+    // 窄槽水平内边距收到 12，避免 8 字短句在 282–298 设计 px 槽里把末字挤到下一行。
+    final narrow = slotId != 'A';
     return _slot(
       slotKey: 'carousel-$slotId',
       box: box,
       content: content,
-      blankFontSize: 32,
+      blankFontSize: narrow ? 30 : 32,
+      blankHPad: narrow ? 12 : 40,
       pill: pill,
       pillLeft: 29,
       pillTop: pillTop,
@@ -432,6 +436,7 @@ class _ShowcasePageState extends State<ShowcasePage>
     required _Box box,
     required SlotContent content,
     required double blankFontSize,
+    double blankHPad = 40,
     Widget? pill,
     double pillLeft = 30,
     double pillTop = 30,
@@ -449,6 +454,7 @@ class _ShowcasePageState extends State<ShowcasePage>
               key: ValueKey(slotKey),
               content: content,
               blankFontSize: blankFontSize,
+              blankHPad: blankHPad,
               fadeMs: kFadeMs,
             ),
           ),

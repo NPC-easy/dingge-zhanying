@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dingge_zhanying/domain/demo_data.dart';
 import 'package:dingge_zhanying/features/showcase/showcase_page.dart';
+import 'package:dingge_zhanying/features/showcase/slot_tile.dart';
 
 void main() {
   Future<void> pumpShowcase(WidgetTester tester, DemoPreset preset) async {
@@ -41,6 +42,26 @@ void main() {
     expect(find.text('山河为证'), findsOneWidget);
     expect(find.text('光影成诗'), findsOneWidget);
     expect(find.textContaining('轮播 0'), findsNothing);
+
+    // 留白字号与内边距（2026-12-31 调整）：主视觉 56 / 宽槽 A 32·40 / 窄槽 B、C 30·12
+    SlotTile tileOf(String key) =>
+        tester.widget<SlotTile>(find.byKey(ValueKey(key)));
+    expect(tileOf('main').blankFontSize, 56);
+    expect(tileOf('main').blankHPad, 40);
+    expect(tileOf('carousel-A').blankFontSize, 32);
+    expect(tileOf('carousel-A').blankHPad, 40);
+    expect(tileOf('carousel-B').blankFontSize, 30);
+    expect(tileOf('carousel-B').blankHPad, 12);
+    expect(tileOf('carousel-C').blankFontSize, 30);
+    expect(tileOf('carousel-C').blankHPad, 12);
+    expect(
+      tester.widget<Text>(find.text('云海为幕')).style?.fontSize,
+      32, // A 为宽槽（598 设计 px），保持 32
+    );
+    expect(
+      tester.widget<Text>(find.text('山河为证')).style?.fontSize,
+      30, // B/C 为窄槽，落 30
+    );
 
     // 卸载页面触发 dispose（取消定时器 / ticker / 释放常亮）
     await tester.pumpWidget(const SizedBox());
