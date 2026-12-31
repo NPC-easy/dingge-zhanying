@@ -1,0 +1,29 @@
+name: shanye_yinghua
+description: "山野映画 · iPad / Android 平板离线照片展示 App（M0 展示引擎原型）"
+publish_to: 'none'
+
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/photos/
+
+  fonts:
+    - family: SourceHanSerifSC
+      fonts:
+        - asset: assets/fonts/SourceHanSerifCN-Bold.otf
+          weight: 700
