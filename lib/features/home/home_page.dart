@@ -55,7 +55,7 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Text('山野映画', style: serifStyle(size: 24, height: 1.0)),
+                      Text('定格展映', style: serifStyle(size: 24, height: 1.0)),
                       const SizedBox(width: 12),
                       const _Tag('M0 · 展示引擎原型'),
                     ],

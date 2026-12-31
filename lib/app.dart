@@ -9,7 +9,7 @@ class ShanyeApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: '山野映画',
+      title: '定格展映',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,

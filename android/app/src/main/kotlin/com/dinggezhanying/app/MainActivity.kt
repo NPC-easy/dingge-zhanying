@@ -1,4 +1,4 @@
-package com.shanyeyinghua.shanye_yinghua
+package com.dinggezhanying.app
 
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
@@ -6,7 +6,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
-    private val channelName = "shanye/keep_awake"
+    private val channelName = "dingge/keep_awake"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

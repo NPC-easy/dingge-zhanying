@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.shanyeyinghua.shanye_yinghua"
+    namespace = "com.dinggezhanying.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.shanyeyinghua.shanye_yinghua"
+        applicationId = "com.dinggezhanying.app"
         // 方案约定：Android 10+（API 29），覆盖 Impeller、系统照片选择器
         minSdk = 29
         targetSdk = flutter.targetSdkVersion

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shanye_yinghua/domain/schedule.dart';
+import 'package:dingge_zhanying/domain/schedule.dart';
 
 void main() {
   const slots = ['A', 'B', 'C'];

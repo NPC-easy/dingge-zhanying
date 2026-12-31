@@ -3,7 +3,7 @@ import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
-  /// 持有通道引用，避免被释放（M0：shanye/keep_awake，与 Android MainActivity.kt 对称）。
+  /// 持有通道引用，避免被释放（M0：dingge/keep_awake，与 Android MainActivity.kt 对称）。
   private var keepAwakeChannel: FlutterMethodChannel?
 
   override func application(
@@ -19,7 +19,7 @@ import UIKit
     // 展示态常亮：isIdleTimerDisabled（对应 Android FLAG_KEEP_SCREEN_ON），零权限。
     // Dart 侧见 lib/core/keep_awake.dart：set(bool) / isSet()。
     let channel = FlutterMethodChannel(
-      name: "shanye/keep_awake",
+      name: "dingge/keep_awake",
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
     channel.setMethodCallHandler { call, result in

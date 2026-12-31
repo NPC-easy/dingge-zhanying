@@ -497,7 +497,7 @@ class _ShowcasePageState extends State<ShowcasePage>
           ),
         ),
         const SizedBox(width: 12),
-        Text('山野映画', style: serifStyle(size: 26, height: 1.0)),
+        Text('定格展映', style: serifStyle(size: 26, height: 1.0)),
         Container(
           width: 1,
           height: 20,

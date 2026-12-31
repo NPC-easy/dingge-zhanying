@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shanye_yinghua/domain/demo_data.dart';
-import 'package:shanye_yinghua/features/showcase/showcase_page.dart';
+import 'package:dingge_zhanying/domain/demo_data.dart';
+import 'package:dingge_zhanying/features/showcase/showcase_page.dart';
 
 void main() {
   Future<void> pumpShowcase(WidgetTester tester, DemoPreset preset) async {
@@ -36,7 +36,7 @@ void main() {
     // 演示 C：0 张全留白
     await tester.pumpWidget(const SizedBox());
     await pumpShowcase(tester, kDemoPresets[2]);
-    expect(find.text('山野映画\n把此刻的山色，\n留作一生的纪念'), findsOneWidget);
+    expect(find.text('定格展映\n把此刻的山色，\n留作一生的纪念'), findsOneWidget);
     expect(find.text('云海为幕'), findsOneWidget);
     expect(find.text('山河为证'), findsOneWidget);
     expect(find.text('光影成诗'), findsOneWidget);

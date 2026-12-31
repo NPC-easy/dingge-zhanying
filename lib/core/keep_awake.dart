@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 /// 约束（见方案 3.4 / 3.6）：只在展示态持有；退出展示、切后台立即释放；
 /// 不使用 PowerManager.WakeLock（要权限且易泄漏）。
 abstract final class KeepAwake {
-  static const _channel = MethodChannel('shanye/keep_awake');
+  static const _channel = MethodChannel('dingge/keep_awake');
 
   static Future<void> set(bool on) async {
     try {

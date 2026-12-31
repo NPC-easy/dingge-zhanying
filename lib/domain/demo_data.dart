@@ -33,7 +33,7 @@ const kSlotIds = ['A', 'B', 'C'];
 const kPlanTitle = '云海日出 · 客片展映';
 
 const kMarqueeText =
-    '云海为幕，山河为证  ·  山野映画景区旅拍  ·  今日光明顶拍摄档期开放预约  ·  客片取景地：始信峰 / 西海大峡谷 / 天池  ·  把此刻的山色，留作一生的纪念  ·  ';
+    '云海为幕，山河为证  ·  定格展映景区旅拍  ·  今日光明顶拍摄档期开放预约  ·  客片取景地：始信峰 / 西海大峡谷 / 天池  ·  把此刻的山色，留作一生的纪念  ·  ';
 
 /// 演示预设：A 满槽轮播 / B 2 张 + 留白槽文字 / C 0 张全留白。
 class DemoPreset {
@@ -95,7 +95,7 @@ const kDemoPresets = <DemoPreset>[
     chipLabel: '0 张 · 全留白',
     desc: '4 个槽位全部留白：主视觉 56px、轮播槽 32px 文字居中，底部字幕照常滚动',
     fixedPhotoId: null,
-    fixedBlankText: '山野映画\n把此刻的山色，\n留作一生的纪念',
+    fixedBlankText: '定格展映\n把此刻的山色，\n留作一生的纪念',
     carouselPhotoIds: [],
     blankTextBySlot: {'A': '云海为幕', 'B': '山河为证', 'C': '光影成诗'},
   ),
