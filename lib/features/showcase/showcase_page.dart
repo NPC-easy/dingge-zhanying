@@ -10,22 +10,8 @@ import '../../core/theme.dart';
 import '../../domain/demo_data.dart';
 import '../../domain/schedule.dart';
 import 'marquee_painter.dart';
+import 'showcase_layout.dart';
 import 'slot_tile.dart';
-
-/// 设计画布：16:10（1600×1000）。在任意屏幕上等比缩放居中（FittedBox contain）。
-const double kCanvasW = 1600;
-const double kCanvasH = 1000;
-
-/// 槽位与底栏矩形（设计稿 屏01 / 规范04，设计 px）。
-class _Box {
-  const _Box(this.x, this.y, this.w, this.h);
-  final double x, y, w, h;
-}
-
-const _mainBox = _Box(25, 22, 915, 875);
-const _slotABox = _Box(982, 22, 598, 471);
-const _slotBBox = _Box(982, 510, 282, 386);
-const _slotCBox = _Box(1282, 510, 298, 386);
 
 /// 轮播节奏与字幕参数（设计规范）。
 const int kIntervalMs = 3000;
@@ -354,55 +340,62 @@ class _ShowcasePageState extends State<ShowcasePage>
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _toggleChrome,
-        child: Center(
-          child: FittedBox(
-            fit: BoxFit.contain,
-            child: SizedBox(
-              width: kCanvasW,
-              height: kCanvasH,
-              child: Stack(
-                children: [
-                  // 固定主视觉
-                  _slot(
-                    slotKey: 'main',
-                    box: _mainBox,
-                    content: fixedPhoto != null
-                        ? SlotContent.photo(fixedPhoto.id)
-                        : SlotContent.blank(_preset.fixedBlankText),
-                    blankFontSize: 56,
-                    pill: _pill(
-                      icon: Icons.push_pin_outlined,
-                      label: '固定主视觉',
-                    ),
-                    pillLeft: 30,
-                    pillTop: 98,
-                    caption: fixedPhoto != null && fixedPhoto.caption.isNotEmpty
-                        ? _MainCaption(
-                            title: fixedPhoto.caption,
-                            sub: fixedPhoto.sub,
-                          )
-                        : null,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // 按视口宽高比选母版：≥1.52 走 16:10 基准（contain 缩放居中）；
+            // 否则走 4:3 家族（右侧三层堆叠，宽度随屏幕展开，满屏无黑边）。
+            final layout = resolveShowcaseLayout(constraints.biggest);
+            return Center(
+              child: FittedBox(
+                fit: BoxFit.contain,
+                child: SizedBox(
+                  width: layout.canvasW,
+                  height: layout.canvasH,
+                  child: Stack(
+                    children: [
+                      // 固定主视觉
+                      _slot(
+                        slotKey: 'main',
+                        spec: layout.main,
+                        content: fixedPhoto != null
+                            ? SlotContent.photo(fixedPhoto.id)
+                            : SlotContent.blank(_preset.fixedBlankText),
+                        pill: _pill(
+                          icon: Icons.push_pin_outlined,
+                          label: '固定主视觉',
+                        ),
+                        caption: fixedPhoto != null &&
+                                fixedPhoto.caption.isNotEmpty
+                            ? _MainCaption(
+                                title: fixedPhoto.caption,
+                                sub: fixedPhoto.sub,
+                              )
+                            : null,
+                        captionBottom: layout.captionBottom,
+                      ),
+                      // 轮播 A / B / C
+                      _carouselSlot(layout, 'A', tick['A']),
+                      _carouselSlot(layout, 'B', tick['B']),
+                      _carouselSlot(layout, 'C', tick['C']),
+                      // 底部字幕栏（常显）
+                      _bottomBar(layout.bottomBar),
+                      // 顶部品牌与状态（控制层）
+                      _topChrome(),
+                      // 演示数据切换 + 性能指标（控制层）
+                      if (_chromeVisible) _controlPanel(layout),
+                    ],
                   ),
-                  // 轮播 A / B / C
-                  _carouselSlot('A', _slotABox, tick['A'], 98),
-                  _carouselSlot('B', _slotBBox, tick['B'], 30),
-                  _carouselSlot('C', _slotCBox, tick['C'], 30),
-                  // 底部字幕栏（常显）
-                  _bottomBar(),
-                  // 顶部品牌与状态（控制层）
-                  _topChrome(),
-                  // 演示数据切换 + 性能指标（控制层）
-                  if (_chromeVisible) _controlPanel(),
-                ],
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _carouselSlot(String slotId, _Box box, String? photoId, double pillTop) {
+  Widget _carouselSlot(ShowcaseLayout layout, String slotId, String? photoId) {
+    final spec = layout.carousel(slotId);
     final total = _preset.carouselPhotoIds.length;
     final SlotContent content;
     Widget? pill;
@@ -416,50 +409,43 @@ class _ShowcasePageState extends State<ShowcasePage>
     } else {
       content = SlotContent.blank(_preset.blankTextFor(slotId));
     }
-    // 留白槽规范（M0 实测调整）：主视觉 56 / 宽槽 A 32 / 窄槽 B、C 30，
-    // 窄槽水平内边距收到 12，避免 8 字短句在 282–298 设计 px 槽里把末字挤到下一行。
-    final narrow = slotId != 'A';
     return _slot(
       slotKey: 'carousel-$slotId',
-      box: box,
+      spec: spec,
       content: content,
-      blankFontSize: narrow ? 30 : 32,
-      blankHPad: narrow ? 12 : 40,
       pill: pill,
-      pillLeft: 29,
-      pillTop: pillTop,
     );
   }
 
   Widget _slot({
     required String slotKey,
-    required _Box box,
+    required SlotSpec spec,
     required SlotContent content,
-    required double blankFontSize,
-    double blankHPad = 40,
     Widget? pill,
-    double pillLeft = 30,
-    double pillTop = 30,
     Widget? caption,
+    double captionBottom = 0,
   }) {
+    final r = spec.rect;
     return Positioned(
-      left: box.x,
-      top: box.y,
-      width: box.w,
-      height: box.h,
+      left: r.x,
+      top: r.y,
+      width: r.w,
+      height: r.h,
       child: Stack(
         children: [
           Positioned.fill(
             child: SlotTile(
               key: ValueKey(slotKey),
               content: content,
-              blankFontSize: blankFontSize,
-              blankHPad: blankHPad,
+              blankFontSize: spec.blankFontSize,
+              blankHPad: spec.blankHPad,
               fadeMs: kFadeMs,
             ),
           ),
-          if (pill != null) Positioned(left: pillLeft, top: pillTop, child: pill),
-          if (caption != null) Positioned(right: 24, bottom: 22, child: caption),
+          if (pill != null)
+            Positioned(left: spec.pillLeft, top: spec.pillTop, child: pill),
+          if (caption != null)
+            Positioned(right: 24, bottom: captionBottom, child: caption),
         ],
       ),
     );
@@ -562,13 +548,13 @@ class _ShowcasePageState extends State<ShowcasePage>
 
   // ---------------------------------------------------------------- 底栏 + 字幕
 
-  Widget _bottomBar() {
+  Widget _bottomBar(SlotRect bar) {
     final paused = _userPaused;
     return Positioned(
-      left: 20,
-      top: 908,
-      width: 1560,
-      height: 74,
+      left: bar.x,
+      top: bar.y,
+      width: bar.w,
+      height: bar.h,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: _keepChrome,
@@ -699,13 +685,13 @@ class _ShowcasePageState extends State<ShowcasePage>
 
   // ---------------------------------------------------------------- 控制面板
 
-  Widget _controlPanel() {
+  Widget _controlPanel(ShowcaseLayout layout) {
     final stats =
-        '帧率 ${_fps.round()} · 掉帧 ${(_jankRate * 100).toStringAsFixed(1)}% · 已播 ${_fmtElapsed(_elapsed.value)}';
+        '帧率 ${_fps.round()} · 掉帧 ${(_jankRate * 100).toStringAsFixed(1)}% · 已播 ${_fmtElapsed(_elapsed.value)} · ${layout.masterLabel}';
     return Positioned(
       left: 0,
       right: 0,
-      top: 842,
+      top: layout.controlPanelTop,
       child: Center(
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
